@@ -101,23 +101,23 @@ describe('Sidebar (integration)', () => {
     expect(await screen.findByRole('link', { name: /Technical round/ })).toBeInTheDocument()
   })
 
-  it("meters this month's interviews out of 10, with the reset date once they run out", async () => {
+  it("meters this month's interviews out of 7, with the reset date once they run out", async () => {
     setViewport('desktop')
     signInAs()
     server.use(
       http.get(apiUrl('/api/usage'), () =>
         HttpResponse.json({
-          sessions: { used: 4, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' },
-          interviews: { used: 10, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' },
+          sessions: { used: 4, limit: 7, resetsAt: '2026-12-01T00:00:00.000Z' },
+          interviews: { used: 7, limit: 7, resetsAt: '2026-12-01T00:00:00.000Z' },
         }),
       ),
     )
     renderRoute('/home')
 
     const interviews = within(await screen.findByRole('group', { name: 'Interviews' }))
-    expect(interviews.getByRole('meter', { name: 'Interviews' })).toHaveAttribute('value', '10')
-    expect(interviews.getByRole('meter', { name: 'Interviews' })).toHaveAttribute('max', '10')
-    expect(interviews.getByText('10 of 10')).toBeInTheDocument()
+    expect(interviews.getByRole('meter', { name: 'Interviews' })).toHaveAttribute('value', '7')
+    expect(interviews.getByRole('meter', { name: 'Interviews' })).toHaveAttribute('max', '7')
+    expect(interviews.getByText('7 of 7')).toBeInTheDocument()
     expect(interviews.getByText('More on December 1')).toBeInTheDocument()
     expect(screen.getByRole('meter', { name: 'Applications' })).toHaveAttribute('value', '4')
   })
@@ -178,13 +178,13 @@ describe('Mock interview button (integration)', () => {
     signInAs()
     serveSession(detail())
     serveStart(
-      startError(429, { code: 'monthly-interview-limit', used: 10, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' }),
+      startError(429, { code: 'monthly-interview-limit', used: 7, limit: 7, resetsAt: '2026-12-01T00:00:00.000Z' }),
     )
     const router = renderRoute(APPLICATION_PATH)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Mock interview' }))
 
-    expect(await screen.findByText("You've used all 10 interviews this month. More on December 1.")).toBeInTheDocument()
+    expect(await screen.findByText("You've used all 7 interviews this month. More on December 1.")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(APPLICATION_PATH)
   })
 

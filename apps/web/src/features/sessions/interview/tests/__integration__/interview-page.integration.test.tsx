@@ -220,8 +220,8 @@ describe('Interview page (integration)', () => {
       statusCode: 429,
       code: 'monthly-interview-limit',
       message: 'Limit',
-      used: 10,
-      limit: 10,
+      used: 7,
+      limit: 7,
       resetsAt: '2026-12-01T00:00:00.000Z',
     })
 
@@ -229,7 +229,7 @@ describe('Interview page (integration)', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Practice again' }))
 
-    expect(await screen.findByText("You've used all 10 interviews this month. More on December 1.")).toBeInTheDocument()
+    expect(await screen.findByText("You've used all 7 interviews this month. More on December 1.")).toBeInTheDocument()
   })
 
   it('keeps the feedback panel closed while the interview runs, with a note in it once opened', async () => {

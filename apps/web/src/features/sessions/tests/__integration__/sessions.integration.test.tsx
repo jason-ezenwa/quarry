@@ -108,8 +108,8 @@ describe('Home: new application (integration)', () => {
             statusCode: 429,
             code: 'monthly-session-limit',
             message: 'Monthly limit reached',
-            used: 10,
-            limit: 10,
+            used: 7,
+            limit: 7,
             resetsAt: '2026-12-01T00:00:00.000Z',
           },
           { status: 429 },
@@ -122,7 +122,7 @@ describe('Home: new application (integration)', () => {
     await userEvent.type(await screen.findByRole('textbox', { name: 'Job link' }), JOB_URL)
     await userEvent.click(screen.getByRole('button', { name: 'Start' }))
 
-    expect(await screen.findByText(/You've used all 10 applications this month\. More on December 1\./)).toBeInTheDocument()
+    expect(await screen.findByText(/You've used all 7 applications this month\. More on December 1\./)).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/home')
   })
 
@@ -134,8 +134,8 @@ describe('Home: new application (integration)', () => {
       http.get(apiUrl('/api/sessions'), () => HttpResponse.json({ items: [summary()], nextCursor: null })),
       http.get(apiUrl('/api/usage'), () =>
         HttpResponse.json({
-          sessions: { used: 4, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' },
-          interviews: { used: 0, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' },
+          sessions: { used: 4, limit: 7, resetsAt: '2026-12-01T00:00:00.000Z' },
+          interviews: { used: 0, limit: 7, resetsAt: '2026-12-01T00:00:00.000Z' },
         }),
       ),
     )
@@ -144,7 +144,7 @@ describe('Home: new application (integration)', () => {
 
     const recent = await screen.findByRole('region', { name: 'Recent' })
     expect(await within(recent).findByRole('link', { name: /Senior Product Engineer/ })).toHaveAttribute('href', SESSION_PATH)
-    expect(within(recent).getByText('4 of 10 this month')).toBeInTheDocument()
+    expect(within(recent).getByText('4 of 7 this month')).toBeInTheDocument()
     expect(screen.getByRole('meter', { name: 'Applications' })).toHaveAttribute('value', '4')
   })
 })

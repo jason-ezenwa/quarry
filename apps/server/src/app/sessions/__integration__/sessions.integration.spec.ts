@@ -234,7 +234,7 @@ describe('Sessions (integration)', () => {
       },
     );
 
-    it('allows 10 sessions a calendar month, archived ones included', async () => {
+    it('allows 7 sessions a calendar month, archived ones included', async () => {
       const { cookie, userId } = await onboardedUser();
       const start = new Date('2026-11-01T00:00:00.000Z');
       const resetsAt = '2026-12-01T00:00:00.000Z';
@@ -251,33 +251,33 @@ describe('Sessions (integration)', () => {
 
       // One from the last moment of the previous month, which doesn't count.
       await seedSessions(userId, [new Date('2026-10-31T23:59:59.999Z')]);
-      await seedSessions(userId, Array(8).fill(start));
+      await seedSessions(userId, Array(5).fill(start));
       await seedSessions(userId, [start], { archivedAt: start });
 
-      const tenth = await api('post', '/sessions', cookie).send({
+      const seventh = await api('post', '/sessions', cookie).send({
         jobUrl: JOB_URL,
       });
 
-      expect(tenth.status).toBe(201);
+      expect(seventh.status).toBe(201);
 
-      const eleventh = await api('post', '/sessions', cookie).send({
+      const eighth = await api('post', '/sessions', cookie).send({
         jobUrl: JOB_URL,
       });
 
-      expect(eleventh.status).toBe(429);
+      expect(eighth.status).toBe(429);
 
-      expect(eleventh.body).toMatchObject({
+      expect(eighth.body).toMatchObject({
         code: 'monthly-session-limit',
-        used: 10,
-        limit: 10,
+        used: 7,
+        limit: 7,
         resetsAt,
       });
 
       const usage = await api('get', '/usage', cookie);
 
       expect(usage.body).toEqual({
-        sessions: { used: 10, limit: 10, resetsAt },
-        interviews: { used: 0, limit: 10, resetsAt },
+        sessions: { used: 7, limit: 7, resetsAt },
+        interviews: { used: 0, limit: 7, resetsAt },
       });
     });
 

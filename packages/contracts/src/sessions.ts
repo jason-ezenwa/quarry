@@ -38,14 +38,14 @@ export const SESSION_STATUSES = ["drafting", "ready"] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 export const SESSION_LIMITS = {
-  sessionsPerMonth: 10,
+  sessionsPerMonth: 7,
   userMessagesPerSession: 40,
   jobDescriptionMaxLength: 30_000,
   turnMessageMaxLength: 30_000,
   messageIdMaxLength: 100,
   sessionsPageSize: 20,
   sessionsPageMaxSize: 50,
-  interviewsPerMonth: 10,
+  interviewsPerMonth: 7,
   interviewQuestions: { min: 4, max: 8 },
 } as const;
 
