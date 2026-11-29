@@ -328,7 +328,7 @@ describe('Interviews (integration)', () => {
       expect(started.status).toBe(404);
     });
 
-    it('allows 10 interviews a month and refuses the 11th with a 429', async () => {
+    it('allows 7 interviews a month and refuses the 8th with a 429', async () => {
       const { cookie, userId } = await onboardedUser();
       const applicationId = await startApplication(cookie);
       const now = new Date();
@@ -357,14 +357,14 @@ describe('Interviews (integration)', () => {
       expect(refused.body).toEqual(
         expect.objectContaining({
           code: 'monthly-interview-limit',
-          used: 10,
-          limit: 10,
+          used: 7,
+          limit: 7,
         }),
       );
 
       const usage = await api('get', '/usage', cookie);
       expect(usage.body.interviews).toEqual(
-        expect.objectContaining({ used: 10, limit: 10 }),
+        expect.objectContaining({ used: 7, limit: 7 }),
       );
       expect(usage.body.sessions.used).toBe(1);
     });

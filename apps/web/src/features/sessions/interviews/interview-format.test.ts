@@ -17,12 +17,12 @@ describe('startInterviewErrorMessage', () => {
   it('words the monthly limit with its numbers and reset date', () => {
     const error = new ApiError(429, 'Limit', {
       code: 'monthly-interview-limit',
-      used: 10,
-      limit: 10,
+      used: 7,
+      limit: 7,
       resetsAt: '2026-12-01T00:00:00.000Z',
     })
 
-    expect(startInterviewErrorMessage(error)).toBe("You've used all 10 interviews this month. More on December 1.")
+    expect(startInterviewErrorMessage(error)).toBe("You've used all 7 interviews this month. More on December 1.")
   })
 
   it('names why the application has no interview', () => {
