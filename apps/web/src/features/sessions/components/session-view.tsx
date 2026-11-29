@@ -26,7 +26,6 @@ import type { ApplicationComposerState, SessionChatState } from '../chat/chat.ty
 import { CRUMBS } from '../sessions.constants'
 import type { DocumentAnnouncement } from '../sessions.types'
 import { SessionMenu } from './session-menu'
-import { StatusBadge } from './status-badge'
 
 function composerState(session: SessionDetail, chat: SessionChatState): ApplicationComposerState {
   if (session.archivedAt) return 'archived'
@@ -75,7 +74,6 @@ export function SessionScreen({ session, chat }: { session: SessionDetail; chat:
       <PageHeader
         title={session.title}
         sub={session.company ?? undefined}
-        badge={<StatusBadge status={working ? 'drafting' : session.status} />}
         crumbs={CRUMBS}
         actions={
           <>
