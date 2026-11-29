@@ -7,6 +7,7 @@ export * from "./documents.js";
 export * from "./fit-score.js";
 export * from "./interviews.js";
 export * from "./is-one-of.js";
+export * from "./job-description.js";
 export * from "./profile.js";
 export * from "./required-text.js";
 export * from "./resume.js";

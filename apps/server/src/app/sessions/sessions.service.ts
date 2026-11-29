@@ -12,6 +12,7 @@ import {
   type CreateSessionResponse,
   type FitScoreInput,
   type MonthlySessionLimitError,
+  type SaveJobDescriptionInput,
   type SessionDetail,
   type SessionKind,
   type SessionPage,
@@ -447,6 +448,37 @@ export class SessionsService {
     );
 
     return outcome;
+  }
+
+  // A first save keeps the link the user gave. Replacing a saved job needs
+  // the user to say it changed, and lets the next fit report rename the session.
+  async saveJobDescription(
+    { userId, sessionId }: SessionContext,
+    { description, jobChanged }: SaveJobDescriptionInput,
+  ): Promise<boolean> {
+    const owned = {
+      _id: new Types.ObjectId(sessionId),
+      ...this.ownedBy(userId),
+    };
+
+    const first = await this.sessionModel.updateOne(
+      { ...owned, 'job.description': { $in: [null, ''] } },
+      { $set: { 'job.source': 'pasted', 'job.description': description } },
+    );
+
+    if (first.matchedCount === 1) return true;
+    if (!jobChanged) return false;
+
+    const job = new SessionJob();
+    job.source = 'pasted';
+    job.description = description;
+
+    const replaced = await this.sessionModel.updateOne(owned, {
+      $set: { job, title: DEFAULT_SESSION_TITLE },
+      $unset: { company: 1 },
+    });
+
+    return replaced.matchedCount === 1;
   }
 
   // Names the session after a fit report's role and company when nothing

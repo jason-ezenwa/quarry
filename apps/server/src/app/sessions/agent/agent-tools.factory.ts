@@ -8,6 +8,7 @@ import {
   FIT_LABEL_TEXT,
   fitScoreInputSchema,
   JOB_SOURCE_LABELS,
+  saveJobDescriptionInputSchema,
   setupInterviewInputSchema,
   type SessionKind,
   type ToolDisplayMetadata,
@@ -37,7 +38,11 @@ import {
   SETUP_REFUSALS,
 } from '../interviews/interviews.constants';
 import { SessionsService } from '../sessions.service';
-import { SOURCE_NOT_FOUND, TOOL_FAILURE } from './agent.constants';
+import {
+  JOB_DESCRIPTION_ALREADY_SAVED,
+  SOURCE_NOT_FOUND,
+  TOOL_FAILURE,
+} from './agent.constants';
 
 // The ids come from the signed-in request and are captured here, never
 // taken from the model's input. Each tool only calls a service method.
@@ -109,6 +114,37 @@ export class AgentToolsFactory {
                 ...job,
                 note: JOB_SOURCE_LABELS[source],
               };
+            },
+          ),
+      }),
+
+      save_job_description: tool({
+        description:
+          'Saves a job description the user pasted in chat to this application, so they can practise mock interviews for it. Call it once, in the turn the paste arrives, alongside the fit report. Never call it for a description in the first message or one the job tool read: those are already saved. Refused when a description is saved, unless the user said the job changed.',
+        inputSchema: saveJobDescriptionInputSchema,
+        metadata: {
+          icon: 'clipboard',
+          active: 'Saving the job description',
+          done: 'Saved the job description',
+          failed: "Couldn't save the job description",
+        } satisfies ToolDisplayMetadata,
+        execute: (input, { abortSignal }) =>
+          this.guarded(
+            context,
+            abortSignal,
+            'save_job_description',
+            async () => {
+              const saved = await this.sessionsService.saveJobDescription(
+                context,
+                input,
+              );
+
+              this.logToolCall(context, 'save_job_description', saved, {
+                ...(!saved && { reason: JOB_DESCRIPTION_ALREADY_SAVED.reason }),
+                ...(input.jobChanged && { jobChanged: true }),
+              });
+
+              return saved ? { ok: true } : JOB_DESCRIPTION_ALREADY_SAVED;
             },
           ),
       }),
