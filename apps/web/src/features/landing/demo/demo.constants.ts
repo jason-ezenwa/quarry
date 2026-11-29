@@ -109,10 +109,10 @@ const BRIGHTWELL: Resume['experience'][number] = {
   location: 'Remote',
   startDate: '2024-03',
   bullets: [
-    'Led a team of four building an AI assistant for support teams, from first prototype to 30 paying customers in nine months.',
+    'Led a team of four building an AI assistant for support teams, shipping the first version to customers in six weeks.',
     'Designed the agent loop and its tools, so the assistant drafts replies, looks up orders and escalates with a person in the loop.',
     'Owned the platform underneath: deploys, monitoring, on-call and model costs, cut by 40% with prompt caching and batching.',
-    'Set the product direction with the founders, ran weekly customer calls and shipped every week.',
+    'Set the product direction with the founders, ran weekly customer calls and grew to 30 paying customers in nine months.',
     'Hired and mentored two engineers, and set up the code review and release process the team still uses.',
   ],
 }
@@ -121,26 +121,13 @@ const LUMEN: Resume['experience'][number] = {
   title: 'Software Engineer',
   company: 'Lumen Labs',
   location: 'Lagos, Nigeria',
-  startDate: '2022-01',
+  startDate: '2022-09',
   endDate: '2024-02',
   bullets: [
     'Built agent tooling used in production, batching tool calls to cut model round-trips by half.',
     'Wrote the eval harness that ran on every pull request and caught regressions before each release.',
     'Shipped React and TypeScript features across the web app and its Node services, used by 12,000 people a month.',
     'Moved the API from a single server to containers on AWS, with zero-downtime deploys.',
-  ],
-}
-
-const OKRA: Resume['experience'][number] = {
-  title: 'Frontend Engineer',
-  company: 'Okra Studio',
-  location: 'Lagos, Nigeria',
-  startDate: '2020-06',
-  endDate: '2021-12',
-  bullets: [
-    'Built client dashboards in React for fintech and logistics teams, from design handoff to launch.',
-    'Set up the component library and accessibility checks the studio still uses on every project.',
-    'Cut page load times by a third by splitting bundles and caching API responses.',
   ],
 }
 
@@ -156,14 +143,14 @@ const RESUME: Resume = {
     ],
   },
   summary:
-    'Product engineer with six years of building web products, the last three on AI agents. Took an agent from prototype to paying customers, and built the tooling and evals that keep it reliable.',
-  experience: [LUMEN, BRIGHTWELL, OKRA],
+    'Product engineer with four years of building web products, the last three on AI agents. Took an agent from prototype to paying customers, and built the tooling and evals that keep it reliable.',
+  experience: [LUMEN, BRIGHTWELL],
   education: [
     {
       school: 'University of Lagos',
       qualification: 'BSc',
       field: 'Computer Science',
-      endDate: '2020',
+      endDate: '2022',
       details: ['Second Class Upper. Final-year project on search ranking for a campus marketplace.'],
     },
   ],
@@ -194,7 +181,7 @@ export const DEMO_RESUMES: TailoredResumeDocumentResponse[] = [
     name: 'Brightwell first, one page',
     resume: {
       ...RESUME,
-      experience: [BRIGHTWELL, { ...LUMEN, bullets: LUMEN.bullets.slice(0, 3) }, { ...OKRA, bullets: OKRA.bullets.slice(0, 1) }],
+      experience: [BRIGHTWELL, { ...LUMEN, bullets: LUMEN.bullets.slice(0, 3) }],
       projects: RESUME.projects.slice(0, 1),
       certifications: [],
     },
