@@ -6,9 +6,11 @@ type Part = UIMessage['parts'][number]
 
 // Words land a couple at a time, as a streamed reply does.
 const WORDS_PER_BEAT = 2
+// The visitor's messages are typed a few characters at a time.
+const CHARS_PER_KEY = 3
 
-// Every moment of the scripted conversation, as the session page would see it stream: each tool
-// runs, then settles with its output, then the reply's text streams in.
+// Every moment of the scripted conversation: each message is typed and sent, then each tool runs
+// and settles, then the reply streams in, as the session page would see it.
 export function demoFrames(turns: DemoTurn[]): DemoFrame[] {
   const frames: DemoFrame[] = []
   const settled: UIMessage[] = []
@@ -19,9 +21,17 @@ export function demoFrames(turns: DemoTurn[]): DemoFrame[] {
   // A turn that opens a document leaves time to read it before the next one starts.
   let gap: number = DEMO_TIMING.pause
 
+  // An empty session to start from.
+  show(0, false)
+
   turns.forEach((turn, turnIndex) => {
+    for (let count = CHARS_PER_KEY; count < turn.ask.length + CHARS_PER_KEY; count += CHARS_PER_KEY) {
+      const delay = count === CHARS_PER_KEY ? (turnIndex === 0 ? DEMO_TIMING.start : gap) : DEMO_TIMING.key
+      frames.push({ delay, working: false, messages: [...settled], draft: turn.ask.slice(0, count) })
+    }
+
     settled.push({ id: `user-${turnIndex}`, role: 'user', parts: [{ type: 'text', text: turn.ask }] })
-    show(turnIndex === 0 ? 0 : gap, true)
+    show(DEMO_TIMING.send, true)
 
     const id = `agent-${turnIndex}`
     let parts: Part[] = []

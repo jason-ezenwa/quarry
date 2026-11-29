@@ -16,10 +16,10 @@ export const DEMO_RESUME_ID = 'resume-1'
 export const DEMO_EDITED_RESUME_ID = 'resume-2'
 
 // The app's own size inside the frame; the landing page scales it down.
-export const DEMO_VIEWPORT = { width: 1440, height: 960 } as const
+export const DEMO_VIEWPORT = { width: 1440, height: 810 } as const
 
 // How long each beat of the conversation takes, in ms.
-export const DEMO_TIMING = { start: 900, think: 700, tool: 1300, word: 55, pause: 1600, read: 3600 } as const
+export const DEMO_TIMING = { start: 900, key: 45, send: 450, think: 700, tool: 1300, word: 55, pause: 1600, read: 3600 } as const
 
 export const DEMO_SESSION: SessionDetail = {
   id: DEMO_SESSION_ID,
@@ -109,9 +109,11 @@ const BRIGHTWELL: Resume['experience'][number] = {
   location: 'Remote',
   startDate: '2024-03',
   bullets: [
-    'Led a team of four building an AI assistant for support teams, from first prototype to paying customers.',
-    'Owned the platform underneath: deploys, monitoring and model costs, cut by 40% with caching.',
-    'Set the product direction with the founders and shipped weekly.',
+    'Led a team of four building an AI assistant for support teams, from first prototype to 30 paying customers in nine months.',
+    'Designed the agent loop and its tools, so the assistant drafts replies, looks up orders and escalates with a person in the loop.',
+    'Owned the platform underneath: deploys, monitoring, on-call and model costs, cut by 40% with prompt caching and batching.',
+    'Set the product direction with the founders, ran weekly customer calls and shipped every week.',
+    'Hired and mentored two engineers, and set up the code review and release process the team still uses.',
   ],
 }
 
@@ -123,8 +125,22 @@ const LUMEN: Resume['experience'][number] = {
   endDate: '2024-02',
   bullets: [
     'Built agent tooling used in production, batching tool calls to cut model round-trips by half.',
-    'Wrote the eval harness that caught regressions before each release.',
-    'Shipped React and TypeScript features across the web app and its Node services.',
+    'Wrote the eval harness that ran on every pull request and caught regressions before each release.',
+    'Shipped React and TypeScript features across the web app and its Node services, used by 12,000 people a month.',
+    'Moved the API from a single server to containers on AWS, with zero-downtime deploys.',
+  ],
+}
+
+const OKRA: Resume['experience'][number] = {
+  title: 'Frontend Engineer',
+  company: 'Okra Studio',
+  location: 'Lagos, Nigeria',
+  startDate: '2020-06',
+  endDate: '2021-12',
+  bullets: [
+    'Built client dashboards in React for fintech and logistics teams, from design handoff to launch.',
+    'Set up the component library and accessibility checks the studio still uses on every project.',
+    'Cut page load times by a third by splitting bundles and caching API responses.',
   ],
 }
 
@@ -132,27 +148,41 @@ const RESUME: Resume = {
   name: DEMO_USER.name,
   contact: {
     email: DEMO_USER.email,
+    phone: '+234 801 234 5678',
     location: 'Lagos, Nigeria',
-    links: [{ label: 'GitHub', url: 'https://github.com/ebuka' }],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/ebuka' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/ebuka' },
+    ],
   },
-  summary: 'Product engineer who builds AI agents and the platforms they run on.',
-  experience: [
-    LUMEN,
-    BRIGHTWELL,
+  summary:
+    'Product engineer with six years of experience building web products, the last three focused on AI agents. I have taken an agent from prototype to paying customers, built the tooling and evals that keep it reliable, and run the platform it lives on. Most at home in small teams where I own a problem end to end, from the customer call to the deploy.',
+  experience: [LUMEN, BRIGHTWELL, OKRA],
+  education: [
     {
-      title: 'Frontend Engineer',
-      company: 'Okra Studio',
-      startDate: '2020-06',
-      endDate: '2021-12',
-      bullets: ['Built client dashboards in React for fintech and logistics teams.', 'Set up the component library the studio still uses.'],
+      school: 'University of Lagos',
+      qualification: 'BSc',
+      field: 'Computer Science',
+      endDate: '2020',
+      details: ['Second Class Upper. Final-year project on search ranking for a campus marketplace.'],
     },
   ],
-  education: [{ school: 'University of Lagos', qualification: 'BSc', field: 'Computer Science', endDate: '2020', details: [] }],
-  skills: ['TypeScript', 'React', 'Node.js', 'Python', 'AI agents', 'AWS'].map((name) => ({ name })),
+  skills: ['TypeScript', 'React', 'Node.js', 'Python', 'AI agents', 'Prompt engineering', 'Evals', 'PostgreSQL', 'MongoDB', 'AWS', 'Docker'].map(
+    (name) => ({ name }),
+  ),
   projects: [
-    { name: 'Open-source eval runner', description: 'A small CLI for running agent evals in CI.', bullets: [] },
+    {
+      name: 'Open-source eval runner',
+      description: 'A small CLI for running agent evals in CI.',
+      bullets: ['Runs scripted conversations against an agent and scores each reply.', 'Used by a handful of teams, with 400 stars on GitHub.'],
+    },
+    {
+      name: 'Tech talks',
+      description: 'Speaker at two Lagos developer meetups on shipping AI agents.',
+      bullets: [],
+    },
   ],
-  certifications: [],
+  certifications: [{ name: 'AWS Certified Developer, Associate', issuer: 'Amazon Web Services', date: '2023' }],
 }
 
 // The resume Wren tailors, then the edit asked for in chat: Brightwell first, trimmed to one page.
@@ -162,7 +192,12 @@ export const DEMO_RESUMES: TailoredResumeDocumentResponse[] = [
     id: DEMO_EDITED_RESUME_ID,
     kind: 'resume',
     name: 'Brightwell first, one page',
-    resume: { ...RESUME, experience: [BRIGHTWELL, { ...LUMEN, bullets: LUMEN.bullets.slice(0, 2) }], projects: [] },
+    resume: {
+      ...RESUME,
+      experience: [BRIGHTWELL, { ...LUMEN, bullets: LUMEN.bullets.slice(0, 3) }, { ...OKRA, bullets: OKRA.bullets.slice(0, 1) }],
+      projects: RESUME.projects.slice(0, 1),
+      certifications: [],
+    },
     sourceResume: DEMO_RESUME_ID,
     createdAt: '2026-11-27T09:04:00.000Z',
   },

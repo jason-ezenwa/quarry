@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { SessionChatState } from '@/features/sessions/chat/chat.types'
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { DEMO_TIMING } from '../demo.constants'
 import type { DemoFrame } from '../demo.types'
 
 const noop = () => {}
@@ -15,11 +14,11 @@ export function useDemoChat(frames: DemoFrame[]): SessionChatState {
 
   useEffect(() => {
     if (!playing) return
-    const timer = window.setTimeout(() => setIndex(index + 1), index === 0 ? DEMO_TIMING.start : frames[index + 1].delay)
+    const timer = window.setTimeout(() => setIndex(index + 1), frames[index + 1].delay)
     return () => window.clearTimeout(timer)
   }, [frames, index, playing])
 
-  const { messages, working, open } = frames[reducedMotion ? last : index]
+  const { messages, working, draft, open } = frames[reducedMotion ? last : index]
 
   // Opens a document as a visitor would, by clicking its card in the chat.
   useEffect(() => {
@@ -31,7 +30,8 @@ export function useDemoChat(frames: DemoFrame[]): SessionChatState {
     busy: working,
     waiting: false,
     error: null,
-    unsent: null,
+    // A new key per keystroke remounts the composer holding the draft so far.
+    unsent: draft ? { text: draft, key: draft } : null,
     send: noop,
     retry: noop,
     canStop: working,

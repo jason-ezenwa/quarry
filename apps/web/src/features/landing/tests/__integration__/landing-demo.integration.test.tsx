@@ -39,7 +39,7 @@ describe('Landing demo (integration)', () => {
       renderRoute(PATHS.landingDemo)
       await act(() => vi.advanceTimersByTimeAsync(0))
       // One frame at a time, as each frame's timer starts once the one before it has shown.
-      for (let frame = 0; frame < 200 && !screen.queryByText(LAST_REPLY); frame++) {
+      for (let frame = 0; frame < 500 && !screen.queryByText(LAST_REPLY); frame++) {
         await act(() => vi.advanceTimersByTimeAsync(DEMO_TIMING.read))
       }
     } finally {

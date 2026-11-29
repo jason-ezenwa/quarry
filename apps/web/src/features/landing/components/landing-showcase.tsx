@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { useDemoScale } from '../hooks/use-demo-scale'
 import { DEMO_LABEL, PAINTING_CREDIT } from '../landing.constants'
 
-// The real app at its own size in a frame, scaled down onto a painting. Phones show a crop of it.
+// The real app at its own size in a frame, scaled down onto a painting. Phones show its left side.
 export function LandingShowcase() {
   const scaleRef = useDemoScale<HTMLDivElement>()
   const [loaded, setLoaded] = useState(false)
@@ -23,9 +23,9 @@ export function LandingShowcase() {
         <div
           role="img"
           aria-label={DEMO_LABEL}
-          className="absolute top-9 left-6 h-110 w-160 overflow-hidden rounded-lg border border-foreground/10 bg-background shadow-lifted md:top-18 md:left-1/2 md:h-auto md:w-[min(1080px,calc(100%-48px))] md:-translate-x-1/2 md:rounded-xl"
+          className="absolute top-9 left-6 w-160 overflow-hidden rounded-lg border border-foreground/10 bg-background shadow-lifted md:top-[10%] md:left-1/2 md:w-[min(1080px,calc(100%-48px))] md:-translate-x-1/2 md:rounded-xl"
         >
-          <div ref={scaleRef} className="relative -ml-[70px] aspect-[3/2] w-[691px] md:ml-0 md:w-full">
+          <div ref={scaleRef} className="relative -ml-[70px] aspect-video w-[691px] md:ml-0 md:w-full">
             <iframe
               src={PATHS.landingDemo}
               title="Quarry demo"
@@ -33,7 +33,7 @@ export function LandingShowcase() {
               inert
               onLoad={() => setLoaded(true)}
               className={cn(
-                'pointer-events-none absolute top-0 left-0 h-[960px] w-[1440px] origin-top-left scale-(--demo-scale) transition-opacity duration-500',
+                'pointer-events-none absolute top-0 left-0 h-[810px] w-[1440px] origin-top-left scale-(--demo-scale) transition-opacity duration-500',
                 loaded ? 'opacity-100' : 'opacity-0',
               )}
             />

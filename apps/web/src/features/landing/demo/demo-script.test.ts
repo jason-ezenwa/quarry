@@ -29,6 +29,17 @@ describe('demoFrames', () => {
     expect(last?.messages.at(-1)?.parts).toEqual([{ type: 'text', text: 'Any time.', state: 'done' }])
   })
 
+  it('types each message into the composer before it is sent', () => {
+    const frames = demoFrames(turns)
+    const sent = frames.findIndex((frame) => frame.messages.length === 1)
+    const drafts = frames.slice(0, sent).flatMap((frame) => (frame.draft ? [frame.draft] : []))
+
+    expect(drafts.length).toBeGreaterThan(1)
+    expect(drafts.every((draft, index) => index === 0 || draft.startsWith(drafts[index - 1]))).toBe(true)
+    expect(drafts.at(-1)).toBe('Score my fit')
+    expect(frames[sent].draft).toBeUndefined()
+  })
+
   it('opens a document once its turn ends, and leaves time to read it before the next ask', () => {
     const frames = demoFrames([{ ...turns[0], open: 'Open fit report: Halden' }, turns[1]])
     const opening = frames.findIndex((frame) => frame.open)
@@ -37,7 +48,7 @@ describe('demoFrames', () => {
     expect(frames.filter((frame) => frame.open).map((frame) => frame.open)).toEqual(['Open fit report: Halden'])
     expect(frames[opening].working).toBe(false)
     expect(frames[opening].messages.map((message) => message.role)).toEqual(['user', 'assistant'])
-    expect(nextAsk.messages.at(-1)?.role).toBe('user')
+    expect(nextAsk.draft).toBe('Tha')
     expect(nextAsk.delay).toBe(DEMO_TIMING.read)
   })
 })

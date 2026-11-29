@@ -19,7 +19,7 @@ import {
 // Holds everything the demo's sidebar and output panel read, so nothing asks the API.
 export function createDemoQueryClient(): QueryClient {
   const client = new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false } },
+    defaultOptions: { queries: { staleTime: Infinity, gcTime: Infinity, retry: false, refetchOnWindowFocus: false } },
   })
 
   client.setQueryData(sessionListQueryOptions(false).queryKey, { pages: [DEMO_SESSION_PAGE], pageParams: [null] })
