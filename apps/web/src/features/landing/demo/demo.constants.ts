@@ -15,6 +15,9 @@ export const DEMO_FIT_REPORT_ID = 'fit-1'
 export const DEMO_RESUME_ID = 'resume-1'
 export const DEMO_EDITED_RESUME_ID = 'resume-2'
 
+// Set on the demo's address when the landing page shows only its left side, as on phones.
+export const DEMO_CROPPED_PARAM = 'cropped'
+
 // The app's own size inside the frame; the landing page scales it down.
 export const DEMO_VIEWPORT = { width: 1440, height: 810 } as const
 
