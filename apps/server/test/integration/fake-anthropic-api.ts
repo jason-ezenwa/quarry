@@ -64,7 +64,10 @@ export type MessagesRequest = {
   tools?: { name: string }[];
   tool_choice?: { type: string };
   output_config?: { format?: { type: string }; effort?: string };
-  thinking?: { type: string };
+  thinking?: {
+    type: string;
+    block_binding?: { prefix_mismatch_behavior: string };
+  };
   context_management?: {
     edits: { type: string; trigger?: object; instructions?: string }[];
   };
