@@ -14,8 +14,6 @@ export type PageHeaderProps = {
   title: string
   // Beside the title on larger screens, under it on phones, such as the company.
   sub?: string
-  // A status pill after the title, from md up.
-  badge?: ReactNode
   crumbs?: Crumb[]
   actions?: ReactNode
 }
