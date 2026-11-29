@@ -12,6 +12,7 @@ import {
   type CreateSessionResponse,
   type FitScoreInput,
   type MonthlySessionLimitError,
+  type SaveJobDescriptionInput,
   type SessionDetail,
   type SessionKind,
   type SessionPage,
@@ -447,6 +448,24 @@ export class SessionsService {
     );
 
     return outcome;
+  }
+
+  // Only fills an empty description, so a paste never replaces the job: a
+  // different job is a new application. False when one was already saved.
+  async saveJobDescription(
+    { userId, sessionId }: SessionContext,
+    { description }: SaveJobDescriptionInput,
+  ): Promise<boolean> {
+    const { matchedCount } = await this.sessionModel.updateOne(
+      {
+        _id: new Types.ObjectId(sessionId),
+        ...this.ownedBy(userId),
+        'job.description': { $in: [null, ''] },
+      },
+      { $set: { 'job.source': 'pasted', 'job.description': description } },
+    );
+
+    return matchedCount === 1;
   }
 
   // Names the session after a fit report's role and company when nothing

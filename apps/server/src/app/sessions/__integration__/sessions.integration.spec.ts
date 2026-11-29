@@ -646,6 +646,113 @@ describe('Sessions (integration)', () => {
       );
     });
 
+    describe('saving a pasted job description', () => {
+      const PASTED =
+        'Senior Backend Engineer at Moniepoint. Go, Kafka, Postgres.';
+
+      const saveReplies = (input: {
+        description: string;
+      }): AnthropicReply[] => [
+        {
+          kind: 'stream',
+          blocks: [
+            {
+              type: 'tool_use',
+              id: 'toolu_save_job',
+              name: 'save_job_description',
+              input,
+            },
+          ],
+          stopReason: 'tool_use',
+        },
+        textReply('Saved.'),
+      ];
+
+      const pasteTurn = (cookie: string[], id: string) =>
+        turn(cookie, id, { message: { id: 'msg-paste', text: PASTED } });
+
+      const savedOutput = async (id: string) => {
+        const messages = await findMessages(id);
+
+        return messages
+          .at(-1)
+          ?.parts.find(
+            ({ type }: { type: string }) =>
+              type === 'tool-save_job_description',
+          );
+      };
+
+      it('saves a description pasted after a blocked link, which unlocks mock interviews', async () => {
+        const { cookie } = await onboardedUser();
+        const link = 'https://www.linkedin.com/jobs/view/123';
+        const created = await api('post', '/sessions', cookie).send({
+          jobUrl: link,
+        });
+        const id = created.body.id as string;
+        fakeAnthropicApi.reply(
+          {
+            kind: 'stream',
+            blocks: [
+              {
+                type: 'tool_use',
+                id: 'toolu_job',
+                name: 'get_job_description',
+                input: { url: link },
+              },
+            ],
+            stopReason: 'tool_use',
+          },
+          textReply('LinkedIn blocks me, paste it.'),
+        );
+        await turn(cookie, id);
+
+        fakeAnthropicApi.reply(...saveReplies({ description: PASTED }));
+        expect((await pasteTurn(cookie, id)).status).toBe(200);
+
+        expect((await findSession(id))?.job).toEqual({
+          url: link,
+          source: 'pasted',
+          description: PASTED,
+        });
+
+        const detail = await api('get', `/sessions/${id}`, cookie);
+        expect(detail.body.job).toEqual({
+          url: link,
+          source: 'pasted',
+          location: null,
+          hasDescription: true,
+        });
+
+        expect(await savedOutput(id)).toMatchObject({
+          state: 'output-available',
+          output: { ok: true },
+          toolMetadata: {
+            icon: 'clipboard',
+            active: 'Saving the job description',
+            done: 'Saved the job description',
+            failed: "Couldn't save the job description",
+          },
+        });
+      });
+
+      it('never replaces a saved description', async () => {
+        const { cookie } = await onboardedUser();
+        const id = await startPasted(cookie);
+        fakeAnthropicApi.reply(textReply('Hello.'));
+        await turn(cookie, id);
+
+        fakeAnthropicApi.reply(...saveReplies({ description: PASTED }));
+        await pasteTurn(cookie, id);
+
+        expect((await findSession(id))?.job?.description).toBe(
+          'Senior Backend Engineer at Moniepoint. Go, Kafka.',
+        );
+        expect(await savedOutput(id)).toMatchObject({
+          output: { ok: false, reason: 'already-saved' },
+        });
+      });
+    });
+
     it('asks Sonnet with medium effort, cached system messages, the tools and compaction at 100k', async () => {
       const { cookie } = await onboardedUser();
       const id = await startPasted(cookie);
@@ -673,6 +780,7 @@ describe('Sessions (integration)', () => {
         'list_interviews',
         'save_cover_letter',
         'save_fit_score',
+        'save_job_description',
       ]);
 
       expect(sent.tool_choice).toEqual({ type: 'auto' });
