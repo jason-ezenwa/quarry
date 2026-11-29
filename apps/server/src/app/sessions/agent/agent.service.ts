@@ -44,7 +44,7 @@ import {
   REPLY_FAILED_TEXT,
 } from './agent.constants';
 import type { RunningTurn, TurnFailure } from './agent.types';
-import { profileSystemMessage } from './agent.utils';
+import { droppedThinking, profileSystemMessage } from './agent.utils';
 
 const generateMessageId = createIdGenerator({ prefix: 'msg', size: 16 });
 
@@ -139,10 +139,24 @@ export class AgentService {
         experimental_transform: smoothStream(),
         onStepEnd: (step) => {
           stopReason = step.rawFinishReason;
+          const dropped = droppedThinking(step.providerMetadata);
+
+          if (dropped.blocks > 0) {
+            this.logger.warn('Agent turn dropped thinking blocks', {
+              ...context,
+              ...dropped,
+            });
+          }
         },
         providerOptions: {
           anthropic: {
             effort: AGENT_EFFORT,
+            // Saved thinking is bound to the prompt and tools it was written
+            // under; after a change, unmatched blocks are left out, not rejected.
+            thinking: {
+              type: 'adaptive',
+              blockBinding: { prefixMismatchBehavior: 'drop_block' },
+            },
             sendReasoning: true,
             contextManagement: {
               edits: [

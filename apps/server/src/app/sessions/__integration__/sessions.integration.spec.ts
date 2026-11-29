@@ -793,6 +793,15 @@ describe('Sessions (integration)', () => {
       ]);
 
       expect(fakeAnthropicApi.betas[0]).toContain('compact-2026-01-12');
+
+      // Thinking saved under an earlier prompt or tool list is left out, not rejected.
+      expect(sent.thinking).toEqual({
+        type: 'adaptive',
+        block_binding: { prefix_mismatch_behavior: 'drop_block' },
+      });
+      expect(fakeAnthropicApi.betas[0]).toContain(
+        'thinking-binding-controls-2026-08-01',
+      );
     });
 
     it('works from an unreviewed primary resume and tells the agent so', async () => {
