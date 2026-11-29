@@ -1,12 +1,14 @@
-import { cleanup, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_USER } from '@/features/landing/demo/demo.constants'
+import { act, cleanup, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEMO_TIMING, DEMO_USER } from '@/features/landing/demo/demo.constants'
 import { currentUserQueryOptions } from '@/hooks/use-current-user'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { queryClient } from '@/lib/query-client'
 import { renderRoute, signInAs, TEST_USER } from '@/test/integration/render-route'
 import { server } from '@/test/integration/server'
 import { setViewport } from '@/test/integration/viewport'
+
+const LAST_REPLY = 'Done. Brightwell leads now, and it fits on one page.'
 
 describe('Landing demo (integration)', () => {
   const requests: string[] = []
@@ -28,6 +30,27 @@ describe('Landing demo (integration)', () => {
     expect(screen.getByText(DEMO_USER.name)).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Recent' })).getByRole('link', { name: /Halden/ })).toHaveAttribute('aria-current', 'page')
     expect(router.state.location.pathname).toBe(PATHS.landingDemo)
+    expect(requests).toEqual([])
+  })
+
+  it('opens the tailored resume, then shows the edit asked for in chat', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      renderRoute(PATHS.landingDemo)
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      // One frame at a time, as each frame's timer starts once the one before it has shown.
+      for (let frame = 0; frame < 200 && !screen.queryByText(LAST_REPLY); frame++) {
+        await act(() => vi.advanceTimersByTimeAsync(DEMO_TIMING.read))
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+
+    const resume = screen.getByLabelText('Resume: Brightwell first, one page')
+    const companies = within(resume).getAllByText(/^(Brightwell|Lumen Labs)$/).map((node) => node.textContent)
+
+    expect(screen.getByText(LAST_REPLY)).toBeInTheDocument()
+    expect(companies).toEqual(['Brightwell', 'Lumen Labs'])
     expect(requests).toEqual([])
   })
 

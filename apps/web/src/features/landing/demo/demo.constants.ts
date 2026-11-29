@@ -1,15 +1,25 @@
-import type { FitScoreDocumentResponse, SessionDetail, SessionPage, ToolDisplayMetadata, UsageResponse } from '@quarry/contracts'
+import type {
+  FitScoreDocumentResponse,
+  Resume,
+  SessionDetail,
+  SessionPage,
+  TailoredResumeDocumentResponse,
+  ToolDisplayMetadata,
+  UsageResponse,
+} from '@quarry/contracts'
 import type { CurrentUser } from '@/hooks/use-current-user.types'
 import type { DemoTurn } from './demo.types'
 
 export const DEMO_SESSION_ID = 'demo'
 export const DEMO_FIT_REPORT_ID = 'fit-1'
+export const DEMO_RESUME_ID = 'resume-1'
+export const DEMO_EDITED_RESUME_ID = 'resume-2'
 
 // The app's own size inside the frame; the landing page scales it down.
 export const DEMO_VIEWPORT = { width: 1440, height: 960 } as const
 
 // How long each beat of the conversation takes, in ms.
-export const DEMO_TIMING = { start: 900, think: 700, tool: 1300, word: 55, pause: 1600 } as const
+export const DEMO_TIMING = { start: 900, think: 700, tool: 1300, word: 55, pause: 1600, read: 3600 } as const
 
 export const DEMO_SESSION: SessionDetail = {
   id: DEMO_SESSION_ID,
@@ -48,8 +58,8 @@ export const DEMO_SESSION_PAGE: SessionPage = {
 }
 
 export const DEMO_USAGE: UsageResponse = {
-  sessions: { used: 4, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' },
-  interviews: { used: 1, limit: 10, resetsAt: '2026-12-01T00:00:00.000Z' },
+  sessions: { used: 4, limit: 7, resetsAt: '2026-12-01T00:00:00.000Z' },
+  interviews: { used: 1, limit: 7, resetsAt: '2026-12-01T00:00:00.000Z' },
 }
 
 export const DEMO_USER: CurrentUser = {
@@ -93,6 +103,71 @@ export const DEMO_FIT_REPORT: FitScoreDocumentResponse = {
   createdAt: '2026-11-27T09:00:00.000Z',
 }
 
+const BRIGHTWELL: Resume['experience'][number] = {
+  title: 'Lead Engineer',
+  company: 'Brightwell',
+  location: 'Remote',
+  startDate: '2024-03',
+  bullets: [
+    'Led a team of four building an AI assistant for support teams, from first prototype to paying customers.',
+    'Owned the platform underneath: deploys, monitoring and model costs, cut by 40% with caching.',
+    'Set the product direction with the founders and shipped weekly.',
+  ],
+}
+
+const LUMEN: Resume['experience'][number] = {
+  title: 'Software Engineer',
+  company: 'Lumen Labs',
+  location: 'Lagos, Nigeria',
+  startDate: '2022-01',
+  endDate: '2024-02',
+  bullets: [
+    'Built agent tooling used in production, batching tool calls to cut model round-trips by half.',
+    'Wrote the eval harness that caught regressions before each release.',
+    'Shipped React and TypeScript features across the web app and its Node services.',
+  ],
+}
+
+const RESUME: Resume = {
+  name: DEMO_USER.name,
+  contact: {
+    email: DEMO_USER.email,
+    location: 'Lagos, Nigeria',
+    links: [{ label: 'GitHub', url: 'https://github.com/ebuka' }],
+  },
+  summary: 'Product engineer who builds AI agents and the platforms they run on.',
+  experience: [
+    LUMEN,
+    BRIGHTWELL,
+    {
+      title: 'Frontend Engineer',
+      company: 'Okra Studio',
+      startDate: '2020-06',
+      endDate: '2021-12',
+      bullets: ['Built client dashboards in React for fintech and logistics teams.', 'Set up the component library the studio still uses.'],
+    },
+  ],
+  education: [{ school: 'University of Lagos', qualification: 'BSc', field: 'Computer Science', endDate: '2020', details: [] }],
+  skills: ['TypeScript', 'React', 'Node.js', 'Python', 'AI agents', 'AWS'].map((name) => ({ name })),
+  projects: [
+    { name: 'Open-source eval runner', description: 'A small CLI for running agent evals in CI.', bullets: [] },
+  ],
+  certifications: [],
+}
+
+// The resume Wren tailors, then the edit asked for in chat: Brightwell first, trimmed to one page.
+export const DEMO_RESUMES: TailoredResumeDocumentResponse[] = [
+  { id: DEMO_RESUME_ID, kind: 'resume', name: 'Agent work first', resume: RESUME, sourceResume: null, createdAt: '2026-11-27T09:02:00.000Z' },
+  {
+    id: DEMO_EDITED_RESUME_ID,
+    kind: 'resume',
+    name: 'Brightwell first, one page',
+    resume: { ...RESUME, experience: [BRIGHTWELL, { ...LUMEN, bullets: LUMEN.bullets.slice(0, 2) }], projects: [] },
+    sourceResume: DEMO_RESUME_ID,
+    createdAt: '2026-11-27T09:04:00.000Z',
+  },
+]
+
 // The agent's real tool labels, as the server sends them.
 const TOOLS = {
   readJob: { icon: 'globe', active: 'Reading the job post', done: 'Read the job post', failed: "Couldn't read the job post" },
@@ -124,7 +199,7 @@ export const DEMO_TURNS: DemoTurn[] = [
       {
         tool: 'create_tailored_resume',
         display: TOOLS.tailorResume,
-        output: { document: { kind: 'resume', id: 'resume-1', name: 'Agent work first' } },
+        output: { document: { kind: 'resume', id: DEMO_RESUME_ID, name: DEMO_RESUMES[0].name } },
       },
       {
         tool: 'save_cover_letter',
@@ -133,6 +208,7 @@ export const DEMO_TURNS: DemoTurn[] = [
       },
       { text: 'I tailored your resume and drafted a cover letter. Both lead with the agent tooling you shipped.' },
     ],
+    open: `Open resume: ${DEMO_RESUMES[0].name}`,
   },
   {
     ask: 'Lead with the Brightwell work and keep it to one page.',
@@ -140,7 +216,7 @@ export const DEMO_TURNS: DemoTurn[] = [
       {
         tool: 'edit_tailored_resume',
         display: TOOLS.editResume,
-        output: { document: { kind: 'resume', id: 'resume-2', name: 'Brightwell first, one page' } },
+        output: { document: { kind: 'resume', id: DEMO_EDITED_RESUME_ID, name: DEMO_RESUMES[1].name } },
       },
       { text: 'Done. Brightwell leads now, and it fits on one page.' },
     ],

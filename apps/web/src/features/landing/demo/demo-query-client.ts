@@ -9,6 +9,7 @@ import {
 import {
   DEMO_FIT_REPORT,
   DEMO_FIT_REPORT_ID,
+  DEMO_RESUMES,
   DEMO_SESSION_ID,
   DEMO_SESSION_PAGE,
   DEMO_USAGE,
@@ -25,6 +26,7 @@ export function createDemoQueryClient(): QueryClient {
   client.setQueryData(usageQueryOptions.queryKey, DEMO_USAGE)
   client.setQueryData(currentUserQueryOptions.queryKey, DEMO_USER)
   client.setQueryData(documentQueryOptions(DEMO_SESSION_ID, 'fit-score', DEMO_FIT_REPORT_ID).queryKey, DEMO_FIT_REPORT)
+  DEMO_RESUMES.forEach((resume) => client.setQueryData(documentQueryOptions(DEMO_SESSION_ID, 'resume', resume.id).queryKey, resume))
   client.setQueryData(applicationInterviewsQueryOptions(DEMO_SESSION_ID).queryKey, [])
 
   return client

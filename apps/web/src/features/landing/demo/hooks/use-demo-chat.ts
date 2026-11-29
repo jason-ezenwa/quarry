@@ -19,7 +19,12 @@ export function useDemoChat(frames: DemoFrame[]): SessionChatState {
     return () => window.clearTimeout(timer)
   }, [frames, index, playing])
 
-  const { messages, working } = frames[reducedMotion ? last : index]
+  const { messages, working, open } = frames[reducedMotion ? last : index]
+
+  // Opens a document as a visitor would, by clicking its card in the chat.
+  useEffect(() => {
+    if (open) document.querySelector<HTMLElement>(`[aria-label="${open}"]`)?.click()
+  }, [open])
 
   return {
     messages,

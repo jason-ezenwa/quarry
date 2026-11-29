@@ -16,10 +16,12 @@ export function demoFrames(turns: DemoTurn[]): DemoFrame[] {
   const show = (delay: number, working: boolean, reply?: UIMessage) => {
     frames.push({ delay, working, messages: reply ? [...settled, reply] : [...settled] })
   }
+  // A turn that opens a document leaves time to read it before the next one starts.
+  let gap: number = DEMO_TIMING.pause
 
   turns.forEach((turn, turnIndex) => {
     settled.push({ id: `user-${turnIndex}`, role: 'user', parts: [{ type: 'text', text: turn.ask }] })
-    show(turnIndex === 0 ? 0 : DEMO_TIMING.pause, true)
+    show(turnIndex === 0 ? 0 : gap, true)
 
     const id = `agent-${turnIndex}`
     let parts: Part[] = []
@@ -51,6 +53,12 @@ export function demoFrames(turns: DemoTurn[]): DemoFrame[] {
 
     settled.push(reply())
     show(DEMO_TIMING.word, false)
+
+    gap = DEMO_TIMING.pause
+    if (turn.open) {
+      frames.push({ delay: DEMO_TIMING.pause, working: false, messages: [...settled], open: turn.open })
+      gap = DEMO_TIMING.read
+    }
   })
 
   return frames
