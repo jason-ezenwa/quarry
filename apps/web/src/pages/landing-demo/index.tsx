@@ -5,17 +5,19 @@ import { DEMO_SESSION, DEMO_TURNS } from '@/features/landing/demo/demo.constants
 import { createDemoQueryClient } from '@/features/landing/demo/demo-query-client'
 import { useDemoChat } from '@/features/landing/demo/hooks/use-demo-chat'
 import { SessionScreen } from '@/features/sessions/components/session-view'
-import { AppLayout } from '@/layouts/app-layout'
+import { AppFrameLayout } from '@/layouts/app-layout'
 
 const FRAMES = demoFrames(DEMO_TURNS)
 
 // The real app frame on made-up data, which the landing page shows in a scaled-down frame.
 export function LandingDemoLayout() {
   const [client] = useState(createDemoQueryClient)
+  // Starts open whatever the visitor chose in the app, and the demo's own toggling isn't remembered.
+  const [sidebarOpen, setSidebarOpen] = useState(true)
 
   return (
     <QueryClientProvider client={client}>
-      <AppLayout />
+      <AppFrameLayout sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
     </QueryClientProvider>
   )
 }

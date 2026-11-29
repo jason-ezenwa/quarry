@@ -29,23 +29,25 @@ describe('demoFrames', () => {
     expect(last?.messages.at(-1)?.parts).toEqual([{ type: 'text', text: 'Any time.', state: 'done' }])
   })
 
-  it('types each message into the composer before it is sent', () => {
+  it('opens with the first message sent, then types each later one into the composer before sending it', () => {
     const frames = demoFrames(turns)
-    const sent = frames.findIndex((frame) => frame.messages.length === 1)
+    const sent = frames.findIndex((frame) => frame.messages.length === 3)
     const drafts = frames.slice(0, sent).flatMap((frame) => (frame.draft ? [frame.draft] : []))
 
+    expect(frames[0].messages.map((message) => message.role)).toEqual(['user'])
     expect(drafts.length).toBeGreaterThan(1)
     expect(drafts.every((draft, index) => index === 0 || draft.startsWith(drafts[index - 1]))).toBe(true)
-    expect(drafts.at(-1)).toBe('Score my fit')
+    expect(drafts.at(-1)).toBe('Thanks')
     expect(frames[sent].draft).toBeUndefined()
   })
 
-  it('opens a document once its turn ends, and leaves time to read it before the next ask', () => {
-    const frames = demoFrames([{ ...turns[0], open: 'Open fit report: Halden' }, turns[1]])
-    const opening = frames.findIndex((frame) => frame.open)
+  it('presses its buttons once a turn ends, and leaves time to read before the next ask', () => {
+    const clicks = ['Open fit report: Halden', 'Hide sidebar']
+    const frames = demoFrames([{ ...turns[0], clicks }, turns[1]])
+    const opening = frames.findIndex((frame) => frame.clicks)
     const nextAsk = frames[opening + 1]
 
-    expect(frames.filter((frame) => frame.open).map((frame) => frame.open)).toEqual(['Open fit report: Halden'])
+    expect(frames.filter((frame) => frame.clicks).map((frame) => frame.clicks)).toEqual([clicks])
     expect(frames[opening].working).toBe(false)
     expect(frames[opening].messages.map((message) => message.role)).toEqual(['user', 'assistant'])
     expect(nextAsk.draft).toBe('Tha')

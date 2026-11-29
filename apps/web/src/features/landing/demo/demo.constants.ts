@@ -156,7 +156,7 @@ const RESUME: Resume = {
     ],
   },
   summary:
-    'Product engineer with six years of experience building web products, the last three focused on AI agents. I have taken an agent from prototype to paying customers, built the tooling and evals that keep it reliable, and run the platform it lives on. Most at home in small teams where I own a problem end to end, from the customer call to the deploy.',
+    'Product engineer with six years of building web products, the last three on AI agents. Took an agent from prototype to paying customers, and built the tooling and evals that keep it reliable.',
   experience: [LUMEN, BRIGHTWELL, OKRA],
   education: [
     {
@@ -243,7 +243,7 @@ export const DEMO_TURNS: DemoTurn[] = [
       },
       { text: 'I tailored your resume and drafted a cover letter. Both lead with the agent tooling you shipped.' },
     ],
-    open: `Open resume: ${DEMO_RESUMES[0].name}`,
+    clicks: [`Open resume: ${DEMO_RESUMES[0].name}`, 'Hide sidebar'],
   },
   {
     ask: 'Lead with the Brightwell work and keep it to one page.',

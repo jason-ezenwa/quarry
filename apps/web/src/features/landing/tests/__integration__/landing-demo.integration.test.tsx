@@ -1,5 +1,6 @@
 import { act, cleanup, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SIDEBAR_STORAGE_KEY } from '@/components/app-frame/app-frame.constants'
 import { DEMO_TIMING, DEMO_USER } from '@/features/landing/demo/demo.constants'
 import { currentUserQueryOptions } from '@/hooks/use-current-user'
 import { PATHS } from '@/lib/auth/auth.constants'
@@ -33,7 +34,7 @@ describe('Landing demo (integration)', () => {
     expect(requests).toEqual([])
   })
 
-  it('opens the tailored resume, then shows the edit asked for in chat', async () => {
+  it('opens the tailored resume and hides the sidebar, then shows the edit asked for in chat', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     try {
       renderRoute(PATHS.landingDemo)
@@ -51,6 +52,9 @@ describe('Landing demo (integration)', () => {
 
     expect(screen.getByText(LAST_REPLY)).toBeInTheDocument()
     expect(companies).toEqual(['Brightwell', 'Lumen Labs'])
+    expect(screen.queryByRole('complementary', { name: 'Sidebar' })).not.toBeInTheDocument()
+    // The visitor's own sidebar choice in the app is left as it was.
+    expect(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull()
     expect(requests).toEqual([])
   })
 
