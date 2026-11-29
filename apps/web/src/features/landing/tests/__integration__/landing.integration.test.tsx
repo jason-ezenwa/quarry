@@ -18,12 +18,12 @@ describe('Landing (integration)', () => {
     expect(screen.getByRole('link', { name: 'I have an invite' })).toHaveAttribute('href', '/sign-in')
   })
 
-  it('sends a signed-in user on to home', async () => {
+  it('shows a signed-in user the landing page too', async () => {
     signInAs()
     const router = renderRoute('/')
 
-    expect(await screen.findByRole('heading', { name: 'New application' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/home')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Apply with an agent in your corner.' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
   })
 
   it('still shows the landing page when the API cannot be reached', async () => {

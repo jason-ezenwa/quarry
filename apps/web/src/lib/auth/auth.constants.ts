@@ -6,7 +6,6 @@ export const TOO_MANY_REQUESTS_STATUS = 429
 export const RATE_LIMITED_MESSAGE = 'Too many attempts. Try again in a few minutes.'
 
 export const PATHS = {
-  // Signed-in visitors are sent on to home.
   landing: '/',
   home: '/home',
   // The app playing a scripted session, shown on the landing page. Static, so it wins over the session route.
