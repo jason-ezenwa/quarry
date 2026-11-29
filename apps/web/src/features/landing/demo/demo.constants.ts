@@ -76,12 +76,20 @@ export const DEMO_FIT_REPORT: FitScoreDocumentResponse = {
     domain: { score: 100, detail: 'AI products, agents' },
   },
   strengths: [
-    'Agent tooling shipped to production',
-    'TypeScript and React across the stack',
-    'Owned cloud infrastructure end to end',
-    'Led engineering at an early-stage company',
+    'Agent tooling shipped to production, with batched tool calls that cut model round-trips and an eval harness for reliability.',
+    'TypeScript and React across the stack match the core of the role, and the backend work runs on Node.',
+    'Owned cloud infrastructure end to end, from deploys and monitoring to cost control in a small team.',
+    'Led engineering at an early-stage company, owning both product decisions and the platform underneath.',
+    'Worked on AI agents with tool-calling and multi-step workflows, which is the product Halden is building.',
+    'Shipped customer-facing features quickly, from first prototype to production in a matter of weeks.',
   ],
-  gaps: ['No production Go', 'One year short of the 5+ asked'],
+  gaps: [
+    'No production Go shown; your resume lists Node and Python for services.',
+    'About four years of experience against the 5+ asked, though the scope of your recent roles is senior.',
+    'No mention of Postgres performance work, such as query planning or migrations at scale.',
+    'Your resume does not show experience with a design system or accessibility work.',
+    'Event streaming tools such as Kafka are not listed.',
+  ],
   createdAt: '2026-11-27T09:00:00.000Z',
 }
 

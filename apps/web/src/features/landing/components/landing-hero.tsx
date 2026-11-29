@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { WAITLIST_URL } from '../landing.constants'
 
-export function LandingHero({ signedIn }: { signedIn: boolean }) {
+export function LandingHero() {
   return (
     <section
       aria-labelledby="landing-title"
@@ -19,22 +19,14 @@ export function LandingHero({ signedIn }: { signedIn: boolean }) {
           Wren manages and tailors your job applications, then helps you prepare with mock interviews.
         </p>
         <div className="flex flex-col gap-2 md:flex-row md:gap-2.5">
-          {signedIn ? (
-            <Button asChild variant="primary" size="xl">
-              <Link to={PATHS.home}>Go to app</Link>
-            </Button>
-          ) : (
-            <>
-              <Button asChild variant="primary" size="xl">
-                <a href={WAITLIST_URL} target="_blank" rel="noreferrer">
-                  Join the waitlist
-                </a>
-              </Button>
-              <Button asChild variant="secondary" size="xl">
-                <Link to={PATHS.signIn}>I have an invite</Link>
-              </Button>
-            </>
-          )}
+          <Button asChild variant="primary" size="xl">
+            <a href={WAITLIST_URL} target="_blank" rel="noreferrer">
+              Join the waitlist
+            </a>
+          </Button>
+          <Button asChild variant="secondary" size="xl">
+            <Link to={PATHS.signIn}>I have an invite</Link>
+          </Button>
         </div>
       </div>
     </section>
