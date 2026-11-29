@@ -19,14 +19,20 @@ export function useDemoChat(frames: DemoFrame[]): SessionChatState {
     return () => window.clearTimeout(timer)
   }, [frames, index, playing])
 
-  const { messages, working } = frames[reducedMotion ? last : index]
+  const { messages, working, draft, clicks } = frames[reducedMotion ? last : index]
+
+  // Presses buttons as a visitor would, such as a document's card in the chat.
+  useEffect(() => {
+    clicks?.forEach((label) => document.querySelector<HTMLElement>(`[aria-label="${label}"]`)?.click())
+  }, [clicks])
 
   return {
     messages,
     busy: working,
     waiting: false,
     error: null,
-    unsent: null,
+    // A new key per keystroke remounts the composer holding the draft so far.
+    unsent: draft ? { text: draft, key: draft } : null,
     send: noop,
     retry: noop,
     canStop: working,

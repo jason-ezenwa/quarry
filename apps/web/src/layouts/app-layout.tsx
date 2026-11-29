@@ -10,11 +10,22 @@ import { cn } from '@/lib/utils'
 // The signed-in frame: the sidebar, which can be hidden from md up, beside the page in a panel.
 // On phones the panel fills the screen and the sidebar opens as a sheet from each page's header.
 export function AppLayout() {
+  const [sidebarOpen, setSidebarOpen] = useSidebarOpen()
+  return <AppFrameLayout sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+}
+
+// The frame with the sidebar's state held by the caller, such as the landing demo, which mustn't remember it.
+export function AppFrameLayout({
+  sidebarOpen,
+  setSidebarOpen,
+}: {
+  sidebarOpen: boolean
+  setSidebarOpen: (open: boolean) => void
+}) {
   const { pathname } = useLocation()
   // The page the menu was opened on. Any navigation, back gesture included, closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === pathname
-  const [sidebarOpen, setSidebarOpen] = useSidebarOpen()
   const frame: AppFrameContextValue = { state: { sidebarOpen }, actions: { setSidebarOpen } }
 
   return (
