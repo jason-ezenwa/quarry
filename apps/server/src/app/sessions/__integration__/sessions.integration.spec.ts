@@ -652,7 +652,6 @@ describe('Sessions (integration)', () => {
 
       const saveReplies = (input: {
         description: string;
-        jobChanged?: boolean;
       }): AnthropicReply[] => [
         {
           kind: 'stream',
@@ -736,7 +735,7 @@ describe('Sessions (integration)', () => {
         });
       });
 
-      it('refuses to replace a saved description unless the job changed', async () => {
+      it('never replaces a saved description', async () => {
         const { cookie } = await onboardedUser();
         const id = await startPasted(cookie);
         fakeAnthropicApi.reply(textReply('Hello.'));
@@ -750,77 +749,6 @@ describe('Sessions (integration)', () => {
         );
         expect(await savedOutput(id)).toMatchObject({
           output: { ok: false, reason: 'already-saved' },
-        });
-      });
-
-      it('replaces the job when the user says it changed, dropping the old link', async () => {
-        const { cookie } = await onboardedUser();
-        const id = await startPasted(cookie);
-        await setSession(id, {
-          title: 'Platform Engineer',
-          company: 'Globex',
-          job: {
-            url: JOB_URL,
-            source: 'greenhouse',
-            location: 'Lagos, Nigeria',
-            description: 'Build payments in Go.',
-          },
-        });
-        fakeAnthropicApi.reply(textReply('Hello.'));
-        await turn(cookie, id);
-
-        fakeAnthropicApi.reply(
-          {
-            kind: 'stream',
-            blocks: [
-              {
-                type: 'tool_use',
-                id: 'toolu_save_job',
-                name: 'save_job_description',
-                input: { description: PASTED, jobChanged: true },
-              },
-              {
-                type: 'tool_use',
-                id: 'toolu_fit',
-                name: 'save_fit_score',
-                input: fitScoreInput,
-              },
-            ],
-            stopReason: 'tool_use',
-          },
-          textReply('A new job, scored.'),
-        );
-        await pasteTurn(cookie, id);
-
-        const session = await findSession(id);
-
-        expect(session?.job).toEqual({ source: 'pasted', description: PASTED });
-        // Named after the new job's fit report.
-        expect(session).toMatchObject({
-          title: 'Senior Backend Engineer',
-          company: 'Moniepoint',
-        });
-      });
-
-      it('keeps the link on a first save even when the job is marked as changed', async () => {
-        const { cookie } = await onboardedUser();
-        const link = 'https://www.linkedin.com/jobs/view/123';
-        const created = await api('post', '/sessions', cookie).send({
-          jobUrl: link,
-        });
-        const id = created.body.id as string;
-        fakeAnthropicApi.reply(textReply('Paste it, please.'));
-        await turn(cookie, id);
-
-        fakeAnthropicApi.reply(
-          ...saveReplies({ description: PASTED, jobChanged: true }),
-        );
-        await pasteTurn(cookie, id);
-
-        expect((await findSession(id))?.job).toEqual({
-          url: link,
-          source: 'pasted',
-          description: PASTED,
         });
       });
     });
