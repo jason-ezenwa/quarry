@@ -9,7 +9,7 @@ import { SidebarToggle } from './sidebar-toggle'
 
 // The top of the main panel. On phones it is the top bar: the menu button, a centred title and the actions.
 // From md up, with the sidebar hidden, it starts with the button that shows it again.
-export function PageHeader({ title, sub, badge, crumbs = [], actions }: PageHeaderProps) {
+export function PageHeader({ title, sub, crumbs = [], actions }: PageHeaderProps) {
   const { state } = useAppFrame()
   const { sidebarOpen } = state
 
@@ -38,7 +38,6 @@ export function PageHeader({ title, sub, badge, crumbs = [], actions }: PageHead
           <h1 className="max-w-full truncate text-ui-strong">{title}</h1>
           {sub ? <p className="max-w-full truncate text-small text-muted-foreground">{sub}</p> : null}
         </div>
-        {badge ? <span className="hidden shrink-0 md:flex">{badge}</span> : null}
       </div>
       <div className="flex min-w-11 items-center justify-end gap-1.5 md:min-w-0">{actions}</div>
     </header>
