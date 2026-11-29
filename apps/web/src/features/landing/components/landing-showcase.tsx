@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import painting from '@/assets/landing/corot-landscape.webp'
+import { MEDIUM_SCREEN_QUERY } from '@/hooks/use-media-query.constants'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { cn } from '@/lib/utils'
+import { DEMO_CROPPED_PARAM } from '../demo/demo.constants'
 import { useDemoScale } from '../hooks/use-demo-scale'
 import { DEMO_LABEL, PAINTING_CREDIT } from '../landing.constants'
 
@@ -9,6 +12,7 @@ import { DEMO_LABEL, PAINTING_CREDIT } from '../landing.constants'
 export function LandingShowcase() {
   const scaleRef = useDemoScale<HTMLDivElement>()
   const [loaded, setLoaded] = useState(false)
+  const cropped = !useMediaQuery(MEDIUM_SCREEN_QUERY)
 
   return (
     <section aria-label="Quarry in use" className="flex w-full max-w-300 flex-col gap-2.5 px-3 pt-10 md:gap-3 md:px-6 md:pt-16">
@@ -27,7 +31,7 @@ export function LandingShowcase() {
         >
           <div ref={scaleRef} className="relative -ml-[70px] aspect-video w-[691px] md:ml-0 md:w-full">
             <iframe
-              src={PATHS.landingDemo}
+              src={cropped ? `${PATHS.landingDemo}?${DEMO_CROPPED_PARAM}` : PATHS.landingDemo}
               title="Quarry demo"
               tabIndex={-1}
               inert
