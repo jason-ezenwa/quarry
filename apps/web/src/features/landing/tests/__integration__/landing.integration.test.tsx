@@ -26,6 +26,16 @@ describe('Landing (integration)', () => {
     expect(router.state.location.pathname).toBe('/home')
   })
 
+  it('lets a signed-in user view the landing page, with a way back into the app', async () => {
+    signInAs()
+    const router = renderRoute('/site')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Apply with an agent in your corner.' })).toBeInTheDocument()
+    expect(await screen.findAllByRole('link', { name: 'Go to app' })).not.toHaveLength(0)
+    expect(screen.queryByRole('link', { name: 'Join the waitlist' })).not.toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/site')
+  })
+
   it('still shows the landing page when the API cannot be reached', async () => {
     server.use(http.get(apiUrl('/api/auth/get-session'), () => HttpResponse.error()))
     const router = renderRoute('/')

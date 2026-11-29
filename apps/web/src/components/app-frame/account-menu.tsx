@@ -1,4 +1,5 @@
 import { GearIcon } from '@phosphor-icons/react/dist/csr/Gear'
+import { GlobeIcon } from '@phosphor-icons/react/dist/csr/Globe'
 import { SignOutIcon } from '@phosphor-icons/react/dist/csr/SignOut'
 import { useNavigate } from 'react-router'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -50,6 +51,10 @@ export function AccountMenu() {
               <DropdownMenuSeparator />
             </>
           ) : null}
+          <DropdownMenuItem onSelect={() => navigate(PATHS.site)}>
+            <GlobeIcon aria-hidden="true" />
+            View site
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={signOut}>
             <SignOutIcon aria-hidden="true" />
             Sign out
