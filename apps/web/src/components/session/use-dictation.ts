@@ -14,17 +14,12 @@ function getSpeechRecognition(): SpeechRecognitionConstructor | undefined {
   return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition
 }
 
-// Calls onHeard with everything heard since start, as it changes. Once stopped, anything still on its
-// way is dropped, so text the person types after stopping is never overwritten.
+// Calls onHeard with everything heard so far; results after stop are dropped so typed text stays.
+// The onHeard from the render that started dictation is kept, so it should only use setters and refs.
 export function useDictation(onHeard: (heard: string) => void): DictationState {
   const [Recognition] = useState(getSpeechRecognition)
   const [listening, setListening] = useState(false)
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
-  const onHeardRef = useRef(onHeard)
-
-  useEffect(() => {
-    onHeardRef.current = onHeard
-  })
 
   const stop = useCallback(() => {
     const recognition = recognitionRef.current
@@ -34,7 +29,7 @@ export function useDictation(onHeard: (heard: string) => void): DictationState {
     setListening(false)
   }, [])
 
-  const start = useCallback(() => {
+  function start() {
     if (!Recognition || recognitionRef.current) return
 
     const recognition = new Recognition()
@@ -44,7 +39,7 @@ export function useDictation(onHeard: (heard: string) => void): DictationState {
     const isCurrent = () => recognitionRef.current === recognition
 
     recognition.onresult = (event) => {
-      if (isCurrent()) onHeardRef.current(readTranscript(event.results))
+      if (isCurrent()) onHeard(readTranscript(event.results))
     }
     recognition.onerror = (event) => {
       const message = DICTATION_ERROR_MESSAGES[event.error]
@@ -64,7 +59,7 @@ export function useDictation(onHeard: (heard: string) => void): DictationState {
       recognitionRef.current = null
       setListening(false)
     }
-  }, [Recognition])
+  }
 
   useEffect(
     () => () => {
