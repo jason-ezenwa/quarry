@@ -1,5 +1,13 @@
 import { SESSION_LIMITS } from '@quarry/contracts'
-import { Composer, ComposerForm, ComposerInput, ComposerNotice, ComposerSubmit } from '@/components/session/composer'
+import {
+  Composer,
+  ComposerActions,
+  ComposerDictate,
+  ComposerForm,
+  ComposerInput,
+  ComposerNotice,
+  ComposerSubmit,
+} from '@/components/session/composer'
 import type { InterviewComposerState } from '../interview.types'
 
 // Once the interview has ended or used its messages, it stays in place, closed, saying why.
@@ -26,7 +34,10 @@ export function InterviewComposer({
       ) : null}
       <ComposerForm layout="stacked">
         <ComposerInput label="Your answer" maxLength={SESSION_LIMITS.turnMessageMaxLength} placeholder="Type your answer" />
-        <ComposerSubmit />
+        <ComposerActions>
+          <ComposerDictate />
+          <ComposerSubmit />
+        </ComposerActions>
       </ComposerForm>
     </Composer>
   )

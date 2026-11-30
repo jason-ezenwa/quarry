@@ -1,13 +1,16 @@
 import { ArrowUpIcon } from '@phosphor-icons/react/dist/csr/ArrowUp'
+import { MicrophoneIcon } from '@phosphor-icons/react/dist/csr/Microphone'
 import { StopIcon } from '@phosphor-icons/react/dist/csr/Stop'
-import { useState, type ComponentProps, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ComposerContext, useComposer } from './composer-context'
-import { COMPOSER_SUBMIT_PLACEMENT } from './session.constants'
+import { appendDictation } from './dictation-text'
 import type { ComposerContextValue, ComposerStatus } from './session.types'
+import { useDictation } from './use-dictation'
 
 // Holds the draft and sends it trimmed. Remount it with a new key to start from another draft.
+// Dictation adds what is heard after the draft, live, for the person to edit and send. It never sends.
 function Composer({
   status,
   draft = '',
@@ -24,19 +27,39 @@ function Composer({
 }) {
   const [text, setText] = useState(draft)
   const canSend = status === 'open' && text.trim().length > 0
+  // The draft as it was when dictation started, which what is heard is added to.
+  const dictationBaseRef = useRef('')
+  const dictation = useDictation((heard) => setText(appendDictation(dictationBaseRef.current, heard)))
+  const closed = status === 'closed'
+  const { stop: stopDictation } = dictation
+
+  useEffect(() => {
+    if (closed) stopDictation()
+  }, [closed, stopDictation])
 
   const value: ComposerContextValue = {
-    state: { text, status },
+    state: { text, status, dictating: dictation.listening },
     actions: {
-      setText,
+      // Typing takes over from dictation, so what is typed stays.
+      setText: (next) => {
+        stopDictation()
+        setText(next)
+      },
       submit: () => {
         if (!canSend) return
+        stopDictation()
         onSend(text.trim())
         setText('')
       },
       stop: onStop,
+      startDictation: () => {
+        if (closed) return
+        dictationBaseRef.current = text
+        dictation.start()
+      },
+      stopDictation,
     },
-    meta: { canSend },
+    meta: { canSend, canDictate: dictation.supported },
   }
 
   return (
@@ -118,6 +141,38 @@ function ComposerInput({
   )
 }
 
+// The buttons after the field. Stacked, they sit bottom right, under it.
+function ComposerActions({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="composer-actions"
+      className={cn('flex items-end gap-1 md:group-data-[layout=stacked]/composer-form:self-end', className)}
+      {...props}
+    />
+  )
+}
+
+// Starts and stops dictation. Hidden where the browser can't recognise speech, such as Firefox.
+function ComposerDictate() {
+  const { state, actions, meta } = useComposer()
+  if (!meta.canDictate) return null
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-lg"
+      aria-label="Dictate"
+      aria-pressed={state.dictating}
+      disabled={state.status === 'closed'}
+      onClick={state.dictating ? actions.stopDictation : actions.startDictation}
+      className="aria-pressed:bg-accent aria-pressed:text-primary"
+    >
+      <MicrophoneIcon weight={state.dictating ? 'fill' : 'regular'} aria-hidden="true" className="group-aria-pressed/button:animate-pulse" />
+    </Button>
+  )
+}
+
 // Send, or Stop while a reply streams.
 function ComposerSubmit() {
   const { state, actions, meta } = useComposer()
@@ -126,7 +181,7 @@ function ComposerSubmit() {
     const stopping = state.status === 'stopping'
 
     return (
-      <Button type="button" variant="primary" size="icon-lg" aria-label="Stop" className={COMPOSER_SUBMIT_PLACEMENT} onClick={actions.stop} loading={stopping}>
+      <Button type="button" variant="primary" size="icon-lg" aria-label="Stop" onClick={actions.stop} loading={stopping}>
         {stopping ? null : <StopIcon weight="fill" aria-hidden="true" />}
       </Button>
     )
@@ -135,10 +190,10 @@ function ComposerSubmit() {
   const busy = state.status === 'busy'
 
   return (
-    <Button type="submit" variant="primary" size="icon-lg" aria-label="Send" className={COMPOSER_SUBMIT_PLACEMENT} disabled={!meta.canSend} loading={busy}>
+    <Button type="submit" variant="primary" size="icon-lg" aria-label="Send" disabled={!meta.canSend} loading={busy}>
       {busy ? null : <ArrowUpIcon aria-hidden="true" />}
     </Button>
   )
 }
 
-export { Composer, ComposerNotice, ComposerForm, ComposerInput, ComposerSubmit }
+export { Composer, ComposerNotice, ComposerForm, ComposerInput, ComposerActions, ComposerDictate, ComposerSubmit }

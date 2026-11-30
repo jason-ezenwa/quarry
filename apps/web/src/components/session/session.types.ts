@@ -7,9 +7,38 @@ export type IconComponent = ComponentType<SVGProps<SVGSVGElement>>
 export type ComposerStatus = 'open' | 'busy' | 'stoppable' | 'stopping' | 'closed'
 
 export type ComposerContextValue = {
-  state: { text: string; status: ComposerStatus }
-  actions: { setText: (text: string) => void; submit: () => void; stop: () => void }
-  meta: { canSend: boolean }
+  state: { text: string; status: ComposerStatus; dictating: boolean }
+  actions: {
+    setText: (text: string) => void
+    submit: () => void
+    stop: () => void
+    startDictation: () => void
+    stopDictation: () => void
+  }
+  meta: { canSend: boolean; canDictate: boolean }
+}
+
+// The parts of the Web Speech API's SpeechRecognition the composer uses. TypeScript's DOM types
+// describe its events but not the class, which Chrome, Edge and Safari still prefix as webkitSpeechRecognition.
+export type SpeechRecognitionLike = {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  onresult: ((event: SpeechRecognitionEvent) => void) | null
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+  abort: () => void
+}
+
+export type SpeechRecognitionConstructor = new () => SpeechRecognitionLike
+
+export type DictationState = {
+  supported: boolean
+  listening: boolean
+  start: () => void
+  stop: () => void
 }
 
 export type ToolStepsContextValue = {

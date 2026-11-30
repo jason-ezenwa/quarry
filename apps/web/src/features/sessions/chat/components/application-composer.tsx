@@ -1,6 +1,14 @@
 import { SESSION_LIMITS } from '@quarry/contracts'
 import { Link } from 'react-router'
-import { Composer, ComposerForm, ComposerInput, ComposerNotice, ComposerSubmit } from '@/components/session/composer'
+import {
+  Composer,
+  ComposerActions,
+  ComposerDictate,
+  ComposerForm,
+  ComposerInput,
+  ComposerNotice,
+  ComposerSubmit,
+} from '@/components/session/composer'
 import { PATHS } from '@/lib/auth/auth.constants'
 import type { ApplicationComposerState } from '../chat.types'
 
@@ -36,7 +44,10 @@ export function ApplicationComposer({
       ) : null}
       <ComposerForm>
         <ComposerInput label="Message" maxLength={SESSION_LIMITS.turnMessageMaxLength} placeholder="Ask for changes" />
-        <ComposerSubmit />
+        <ComposerActions>
+          <ComposerDictate />
+          <ComposerSubmit />
+        </ComposerActions>
       </ComposerForm>
     </Composer>
   )
