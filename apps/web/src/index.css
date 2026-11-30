@@ -130,9 +130,9 @@
   /* The one coloured word in the landing headline. */
   --highlight: var(--ochre-dark);
 
-  /* Text the user selects, as the beta pill: moss on matcha. */
-  --selection: var(--matcha);
-  --selection-foreground: var(--moss);
+  /* Text the user selects: light on moss, strong enough to see at a glance. */
+  --selection: var(--moss);
+  --selection-foreground: var(--on-moss);
 
   --status-ready: var(--moss);
   --status-ready-foreground: var(--on-moss);
