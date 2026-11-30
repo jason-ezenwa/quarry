@@ -91,9 +91,6 @@
   /* Ink at low alpha, for hover washes and the dialog scrim */
   --ink-wash: rgb(60 45 30 / 0.06);
   --ink-scrim: rgb(36 32 27 / 0.32);
-
-  /* Sage at low alpha, behind selected text, so tight lines don't cover each other */
-  --sage-wash: rgb(140 168 100 / 0.32);
 }
 
 :root {
@@ -133,8 +130,9 @@
   /* The one coloured word in the landing headline. */
   --highlight: var(--ochre-dark);
 
-  /* Behind text the user selects; the text keeps its own colour. */
-  --selection: var(--sage-wash);
+  /* Text the user selects, as the beta pill: moss on matcha. */
+  --selection: var(--matcha);
+  --selection-foreground: var(--moss);
 
   --status-ready: var(--moss);
   --status-ready-foreground: var(--on-moss);
@@ -247,6 +245,7 @@
   --color-beta-tint: var(--beta-tint);
   --color-highlight: var(--highlight);
   --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
   --color-status-ready: var(--status-ready);
   --color-status-ready-foreground: var(--status-ready-foreground);
   --color-status-interview: var(--status-interview);
@@ -516,7 +515,7 @@
     @apply border-border;
   }
   ::selection {
-    @apply bg-selection;
+    @apply bg-selection text-selection-foreground;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
