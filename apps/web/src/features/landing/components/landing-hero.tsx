@@ -12,13 +12,15 @@ export function LandingHero() {
     >
       <Badge variant="beta">Private beta</Badge>
       <h1 id="landing-title" className="max-w-190 text-hero">
-        Apply with an <span className="text-highlight">agent</span> in your corner.
+        Apply with <br className="md:hidden" />
+        an <span className="text-highlight">agent</span> <br className="md:hidden" />
+        in your corner.
       </h1>
       <div className="flex flex-col gap-6 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-12">
         <p className="max-w-125 text-lede text-muted-foreground">
           Wren manages and tailors your job applications, then helps you prepare with mock interviews.
         </p>
-        <div className="flex flex-col gap-2 md:flex-row md:gap-2.5">
+        <div className="flex flex-row flex-wrap gap-2 md:gap-2.5">
           <Button asChild variant="primary" size="xl">
             <a href={WAITLIST_URL} target="_blank" rel="noreferrer">
               Join the waitlist
