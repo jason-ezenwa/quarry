@@ -12,8 +12,7 @@ export function LandingHero() {
     >
       <Badge variant="beta">Private beta</Badge>
       <h1 id="landing-title" className="max-w-190 text-hero">
-        Apply with <br className="md:hidden" />
-        an <span className="text-highlight">agent</span> <br className="md:hidden" />
+        Apply with an <span className="text-highlight">agent</span> <br />
         in your corner.
       </h1>
       <div className="flex flex-col gap-6 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-12">
