@@ -401,14 +401,15 @@
 
 /* Marketing only, never inside the app. */
 @utility text-hero {
-  font-size: 2.625rem;
-  line-height: 2.75rem;
+  font-size: 2.125rem;
+  line-height: 2.25rem;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 
   @media (width >= 48rem) {
     font-size: 3.75rem;
     line-height: 1;
+    letter-spacing: -0.04em;
   }
 
   @media (width >= 80rem) {
