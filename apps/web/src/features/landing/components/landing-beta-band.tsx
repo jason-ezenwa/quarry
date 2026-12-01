@@ -14,7 +14,7 @@ export function LandingBetaBand() {
             we will email you when there is a seat.
           </p>
         </div>
-        <Button asChild variant="beta" size="xl">
+        <Button asChild variant="beta" size="xl" className="self-start md:self-auto">
           <a href={WAITLIST_URL} target="_blank" rel="noreferrer">
             Join the waitlist
           </a>
