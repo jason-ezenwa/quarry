@@ -55,6 +55,21 @@ export function ButtonSection() {
             </Button>
           </div>
         </Specimen>
+        <Specimen label="Width: a button fits its label, and a pair sits side by side, wrapping only when it runs out of room">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button variant="primary" size="xl">
+              Join the waitlist
+            </Button>
+            <Button size="xl">I have an invite</Button>
+          </div>
+        </Specimen>
+        <Specimen label="On phones, the one button that submits a focused form (sign in, onboarding) goes full width">
+          <div className="flex w-80 max-w-full flex-col">
+            <Button variant="primary" size="lg" className="w-full">
+              Sign in
+            </Button>
+          </div>
+        </Specimen>
         <Specimen label='align="start": a full-width button at the top of a list, lined up with the nav items'>
           <div className="flex w-58 flex-col">
             <Button align="start" className="w-full">
