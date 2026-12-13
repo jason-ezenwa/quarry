@@ -23,10 +23,6 @@ mock interview for the role and gives you written feedback.
 - **SSRF-safe link fetching.** Job links that resolve to private addresses
   are refused, every redirect is checked, and the connection goes only to the
   address that was checked.
-- **Rate limits and caps.** Auth requests are rate limited per IP, and each
-  user has a monthly cap on applications and interviews.
-- **Tests on a real database.** Integration tests run the whole API against
-  MongoDB with the real migrations. Only outside services are faked.
 
 ## Stack
 
