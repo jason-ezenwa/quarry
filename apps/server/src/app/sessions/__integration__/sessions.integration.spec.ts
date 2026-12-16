@@ -772,6 +772,9 @@ describe('Sessions (integration)', () => {
         expect(block.cache_control).toEqual({ type: 'ephemeral' });
       }
 
+      // The growing history is cached automatically, up to its last block.
+      expect(sent.cache_control).toEqual({ type: 'ephemeral' });
+
       expect(sent.tools?.map(({ name }) => name).sort()).toEqual([
         'create_tailored_resume',
         'edit_tailored_resume',
