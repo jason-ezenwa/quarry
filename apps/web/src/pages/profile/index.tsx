@@ -3,6 +3,7 @@ import { InstallAppCard } from '@/features/install-app/components/install-app-ca
 import { AccountDetails } from '@/features/profile/components/account-details'
 import { OnboardingAnswers } from '@/features/profile/components/onboarding-answers'
 import { ResumeStatus } from '@/features/profile/components/resume-status'
+import { SignOutCard } from '@/features/profile/components/sign-out-card'
 
 export function ProfilePage() {
   return (
@@ -14,6 +15,7 @@ export function ProfilePage() {
           <ResumeStatus />
           <OnboardingAnswers />
           <InstallAppCard />
+          <SignOutCard />
         </div>
       </div>
     </>

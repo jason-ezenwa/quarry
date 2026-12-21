@@ -179,4 +179,19 @@ describe('Profile (integration)', () => {
     expect(await screen.findByText('Use a PDF or DOCX')).toBeInTheDocument()
     expect(uploads).toBe(0)
   })
+
+  it('signs out from the Profile page', async () => {
+    const router = await openProfile(primaryResumeResponse())
+    server.use(
+      http.post(apiUrl('/api/auth/sign-out'), () => {
+        server.use(http.get(apiUrl('/api/auth/get-session'), () => HttpResponse.json(null)))
+        return HttpResponse.json({ success: true })
+      }),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/sign-in')
+  })
 })
