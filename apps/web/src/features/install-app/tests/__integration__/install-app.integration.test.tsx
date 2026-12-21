@@ -38,7 +38,7 @@ describe('Installing the app (integration)', () => {
     renderRoute('/')
     const prompt = offerInstall()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Install Quarry' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Install app' }))
     expect(prompt).toHaveBeenCalledOnce()
   })
 

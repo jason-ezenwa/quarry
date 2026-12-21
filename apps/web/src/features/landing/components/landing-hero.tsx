@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { InstallAppButton } from '@/features/install-app/components/install-app-button'
 import { PATHS } from '@/lib/auth/auth.constants'
 import { WAITLIST_URL } from '../landing.constants'
 
@@ -29,7 +28,6 @@ export function LandingHero() {
           <Button asChild variant="secondary" size="xl">
             <Link to={PATHS.signIn}>I have an invite</Link>
           </Button>
-          <InstallAppButton />
         </div>
       </div>
     </section>
