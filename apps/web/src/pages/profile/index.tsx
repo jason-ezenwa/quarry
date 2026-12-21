@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/app-frame/page-header'
+import { InstallAppCard } from '@/features/install-app/components/install-app-card'
 import { AccountDetails } from '@/features/profile/components/account-details'
 import { OnboardingAnswers } from '@/features/profile/components/onboarding-answers'
 import { ResumeStatus } from '@/features/profile/components/resume-status'
@@ -12,6 +13,7 @@ export function ProfilePage() {
           <AccountDetails />
           <ResumeStatus />
           <OnboardingAnswers />
+          <InstallAppCard />
         </div>
       </div>
     </>

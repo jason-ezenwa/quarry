@@ -1,6 +1,8 @@
+import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -43,6 +45,21 @@ export function SurfaceSection() {
                 <CardDescription>Tighter spacing for dense layouts.</CardDescription>
               </CardHeader>
               <CardContent>Card content sits here.</CardContent>
+            </Card>
+          </div>
+        </Specimen>
+        <Specimen label="Link card">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Card asChild variant="link" size="sm">
+              <button type="button">
+                <CardHeader>
+                  <CardTitle>Link card</CardTitle>
+                  <CardDescription>The whole card is one control.</CardDescription>
+                  <CardAction className="self-center">
+                    <CaretRightIcon aria-hidden="true" className="size-4 text-icon" />
+                  </CardAction>
+                </CardHeader>
+              </button>
             </Card>
           </div>
         </Specimen>
