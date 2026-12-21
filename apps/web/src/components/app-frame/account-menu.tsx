@@ -1,6 +1,5 @@
 import { GearIcon } from '@phosphor-icons/react/dist/csr/Gear'
 import { SignOutIcon } from '@phosphor-icons/react/dist/csr/SignOut'
-import { useNavigate } from 'react-router'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,21 +11,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useCurrentUser } from '@/hooks/use-current-user'
-import { authClient } from '@/lib/auth-client'
-import { PATHS } from '@/lib/auth/auth.constants'
+import { useSignOut } from '@/hooks/use-sign-out'
 import { getInitials } from '@/lib/get-initials'
-import { queryClient } from '@/lib/query-client'
 
 // The foot of the sidebar: who is signed in, and the menu that signs them out.
 export function AccountMenu() {
-  const navigate = useNavigate()
   const { data: user } = useCurrentUser()
-
-  async function signOut() {
-    await authClient.signOut()
-    queryClient.clear()
-    navigate(PATHS.signIn)
-  }
+  const signOut = useSignOut()
 
   return (
     <div className="flex items-center gap-2.25 pr-0.5 pl-1.5">

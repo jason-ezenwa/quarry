@@ -39,6 +39,10 @@ const pwa = VitePWA({
     theme_color: APP_GROUND,
   },
   workbox: {
+    // A new version takes over as soon as it's installed. The plugin only sets these for its own 'auto' register
+    // script, so without them an update waits until every tab is closed, which a refresh never does.
+    skipWaiting: true,
+    clientsClaim: true,
     globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
     // Every app route opens the cached shell. A dev proxy may serve the API on this origin, which never gets it.
     navigateFallback: '/index.html',
