@@ -1,12 +1,12 @@
 import { Button } from '@/components/ui/button'
 import { InstallApp } from './install-app'
 
-// The landing header's Install button.
+// The landing hero's second action, after the waitlist and invite actions.
 export function InstallAppButton() {
   return (
     <InstallApp>
-      <Button variant="ghost" size="touch">
-        Install app
+      <Button variant="secondary" size="xl">
+        Install Quarry
       </Button>
     </InstallApp>
   )
