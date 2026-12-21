@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderRoute, signInAs } from '@/test/integration/render-route'
@@ -27,11 +27,10 @@ describe('Installing the app (integration)', () => {
     renderRoute('/profile')
     const prompt = offerInstall()
 
-    const card = await screen.findByRole('region', { name: 'Install the app' })
-    await userEvent.click(within(card).getByRole('button', { name: 'Install' }))
+    await userEvent.click(await screen.findByRole('button', { name: /Install Quarry/ }))
     expect(prompt).toHaveBeenCalledOnce()
 
-    await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Install the app' })).not.toBeInTheDocument())
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: /Install Quarry/ })).not.toBeInTheDocument())
   })
 
   it('offers the install from the landing page to visitors', async () => {
@@ -47,8 +46,7 @@ describe('Installing the app (integration)', () => {
     signInAs()
     renderRoute('/profile')
 
-    const card = await screen.findByRole('region', { name: 'Install the app' })
-    await userEvent.click(within(card).getByRole('button', { name: 'Install' }))
+    await userEvent.click(await screen.findByRole('button', { name: /Install Quarry/ }))
 
     expect(await screen.findByRole('dialog', { name: 'Install Quarry' })).toBeInTheDocument()
     expect(screen.getByText('Scroll down and tap Add to Home Screen.')).toBeInTheDocument()
@@ -59,6 +57,6 @@ describe('Installing the app (integration)', () => {
     renderRoute('/profile')
 
     expect(await screen.findByRole('region', { name: 'Account' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Install the app' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Install Quarry/ })).not.toBeInTheDocument()
   })
 })
