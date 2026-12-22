@@ -27,7 +27,13 @@ export function OnboardingPage() {
         !answers && 'bg-panel sm:bg-transparent',
       )}
     >
-      <div className="flex h-14 items-center self-stretch px-5 sm:h-auto sm:px-2">
+      {/* Pinned and opaque on phones so iOS doesn't blur it in the installed app, as in PageHeader. */}
+      <div
+        className={cn(
+          'sticky top-0 z-10 flex h-14 items-center self-stretch px-5 sm:static sm:h-auto sm:bg-transparent sm:px-2',
+          answers ? 'bg-background texture-plaster sm:bg-none' : 'bg-panel',
+        )}
+      >
         <Wordmark />
       </div>
       {answers ? (

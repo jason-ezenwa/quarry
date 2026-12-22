@@ -46,8 +46,9 @@ function OutputSheet({
   )
 }
 
+// Pinned and opaque so iOS doesn't blur it in the installed app, as in PageHeader.
 function OutputSheetHeader({ className, ...props }: ComponentProps<'header'>) {
-  return <header data-slot="output-sheet-header" className={cn('flex h-14 shrink-0 items-center gap-1 px-1.5', className)} {...props} />
+  return <header data-slot="output-sheet-header" className={cn('sticky top-0 z-10 flex h-14 shrink-0 items-center gap-1 bg-background px-1.5 texture-plaster', className)} {...props} />
 }
 
 function OutputSheetClose(props: Omit<ComponentProps<typeof Button>, 'children'>) {

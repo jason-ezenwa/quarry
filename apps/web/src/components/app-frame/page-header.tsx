@@ -7,14 +7,14 @@ import { useAppFrame } from './app-frame-context'
 import type { PageHeaderProps } from './app-frame.types'
 import { SidebarToggle } from './sidebar-toggle'
 
-// The top of the main panel. On phones it is the top bar: the menu button, a centred title and the actions.
+// The top of the main panel. On phones it is the top bar, pinned, opaque and full width so iOS doesn't blur it in the installed app.
 // From md up, with the sidebar hidden, it starts with the button that shows it again.
 export function PageHeader({ title, sub, crumbs = [], actions }: PageHeaderProps) {
   const { state } = useAppFrame()
   const { sidebarOpen } = state
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-1 px-1.5 md:h-12 md:gap-2.5 md:border-b md:border-border-soft md:px-4">
+    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-1 bg-panel px-1.5 md:static md:h-12 md:gap-2.5 md:border-b md:border-border-soft md:px-4">
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon-touch" aria-label="Open menu" className="md:hidden">
           <ListIcon aria-hidden="true" />
