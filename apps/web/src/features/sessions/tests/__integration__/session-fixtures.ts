@@ -266,6 +266,24 @@ export function openUiStream(chunks: UIMessageChunk[]) {
   })
 }
 
+// A turn whose connection drops after `chunks`, as when a phone suspends the app.
+export function droppedUiStream(chunks: UIMessageChunk[]) {
+  const encoder = new TextEncoder()
+  const pending = chunks.map((chunk) => encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`))
+
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const next = pending.shift()
+      if (next) controller.enqueue(next)
+      else controller.error(new TypeError('Load failed'))
+    },
+  })
+
+  return new HttpResponse(body, {
+    headers: { 'Content-Type': 'text/event-stream', 'x-vercel-ai-ui-message-stream': 'v1' },
+  })
+}
+
 // `documentReads` holds the id of every document fetched, in order; `exports` each download as `kind/id/format`.
 type Recorded = { turns: unknown[]; patches: unknown[]; sessionReads: number; documentReads: string[]; exports: string[] }
 

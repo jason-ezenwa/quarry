@@ -13,7 +13,8 @@ import { useJustStarted } from './use-just-started'
 
 // A refused request carries its code in the response; a turn that failed while streaming, as the error's text.
 function errorCode(error: Error | undefined): TurnErrorCode | null {
-  if (!error) return null
+  // A lost connection isn't a failed turn: the server finishes the reply, and the session query shows it.
+  if (!error || error instanceof TypeError) return null
   if (!APICallError.isInstance(error)) return isOneOf(SESSION_ERROR_CODES, error.message) ? error.message : 'failed'
   if (!error.responseBody) return 'failed'
 
@@ -57,6 +58,8 @@ export function useSessionChat(session: SessionDetail, fresh: boolean): SessionC
   const [unsent, setUnsent] = useState<UnsentDraft | null>(null)
   // Set while the server drops a stopped reply, then until the next send or retry.
   const [stopState, setStopState] = useState<'stopping' | 'stopped' | null>(null)
+  // The message the page answers itself on open, if any; undefined until the first fresh render. Set during render, as React allows.
+  const [autoStartId, setAutoStartId] = useState<string | null | undefined>(undefined)
   const stored = useMemo(() => new Set(session.messages.map((message) => message.id)), [session.messages])
 
   // Asks the server, since the chat keeps its handlers from the first render and the cache may lag.
@@ -89,16 +92,18 @@ export function useSessionChat(session: SessionDetail, fresh: boolean): SessionC
         }
 
         const last = created.messages.at(-1)
-        const refused = code && REFUSED_TURN_CODES.has(code) && last?.role === 'user'
+        const refused = (!code || REFUSED_TURN_CODES.has(code)) && last?.role === 'user'
 
         if (!refused) {
-          // A reply the server dropped before it showed anything isn't drawn as an empty turn.
-          if (last?.role === 'assistant' && messageBlocks(last).length === 0) created.messages = created.messages.slice(0, -1)
-          void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.detail(session.id) })
+          // Neither a reply cut short by a lost connection nor an empty one stays; the stored one takes its place.
+          if (last?.role === 'assistant' && (!code || messageBlocks(last).length === 0)) created.messages = created.messages.slice(0, -1)
+          await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.detail(session.id) })
+          // The first reply broke off too, so its message can be retried like any other.
+          setAutoStartId(null)
           return
         }
 
-        if (await isStored(last.id).catch(() => true)) return
+        if (await isStored(last.id).catch(() => true)) return setAutoStartId(null)
         if (created.messages.at(-1)?.id !== last.id) return
         created.messages = created.messages.slice(0, -1)
         setUnsent({ text: messageText(last), key: last.id })
@@ -118,9 +123,6 @@ export function useSessionChat(session: SessionDetail, fresh: boolean): SessionC
   // Only a session just started from Home answers its first message on open. Anything else left
   // unanswered, such as a stopped reply after a reload, waits for Retry.
   const [justStarted, forgetJustStarted] = useJustStarted()
-
-  // The message the page answers itself on open, if any; undefined until the first fresh render. Set during render, as React allows.
-  const [autoStartId, setAutoStartId] = useState<string | null | undefined>(undefined)
 
   if (fresh && autoStartId === undefined) {
     setAutoStartId(justStarted && canStart && hasUnansweredMessage(messages) ? (messages.at(-1)?.id ?? null) : null)
